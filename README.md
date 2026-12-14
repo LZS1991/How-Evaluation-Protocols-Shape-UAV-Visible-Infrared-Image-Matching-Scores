@@ -1,10 +1,6 @@
 # How Evaluation Protocols Shape UAV Visible-Infrared Image-Matching Scores
 
-This is the official repository for the scoring code and the table-generation  
-scripts used in the evaluation audit. The repository re-scores stored predictions  
-under controlled protocol changes and writes LaTeX and CSV tables. No matcher is  
-trained, fine-tuned or re-run here, and no imagery or model weights are  
-redistributed.
+This is the official repository for the scoring code and the table-generation scripts used in the evaluation audit. The repository re-scores stored predictions under controlled protocol changes and writes LaTeX and CSV tables. No matcher is trained, fine-tuned or re-run here, and no imagery or model weights are redistributed.
 
 ## News
 
@@ -12,22 +8,7 @@ redistributed.
 
 ## Introduction
 
-Visible-infrared image-matching scores depend on the matcher and on the  
-evaluation protocol used to measure it. This repository accompanies an audit  
-that re-scores stored predictions under controlled changes to reference  
-construction, retained-match count, assignment rule, and geometric endpoint,  
-keeping pair-level failure states attached throughout. The study shows that  
-reference provenance shifts method rankings more than an annotator change, that  
-a frozen-weight adaptation leads at its reported operating point but falls  
-behind at 200 matches, and that a prediction-only consistency proxy can rise  
-while the reference-based error barely changes. The code implements pair-macro  
-transfer success, nearest-neighbour and injective assignment, registration  
-endpoints, bootstrap intervals, and a ten-block held-out selection analysis. It  
-reuses archived dumps and annotation records rather than training or re-running  
-matchers, and writes LaTeX and CSV tables directly from stored results. The  
-accompanying guidance states what a matching score should report: reference  
-provenance, assignment rule and denominator, cardinality curve, selection and  
-deployment counts, and geometric endpoints with their failure records.
+Visible-infrared image-matching scores depend on the matcher and on the evaluation protocol used to measure it. This repository accompanies an audit that re-scores stored predictions under controlled changes to reference construction, retained-match count, assignment rule, and geometric endpoint, keeping pair-level failure states attached throughout. The study shows that reference provenance shifts method rankings more than an annotator change, that a frozen-weight adaptation leads at its reported operating point but falls behind at 200 matches, and that a prediction-only consistency proxy can rise while the reference-based error barely changes. The code implements pair-macro transfer success, nearest-neighbour and injective assignment, registration endpoints, bootstrap intervals, and a ten-block held-out selection analysis. It reuses archived dumps and annotation records rather than training or re-running matchers, and writes LaTeX and CSV tables directly from stored results. The accompanying guidance states what a matching score should report: reference provenance, assignment rule and denominator, cardinality curve, selection and deployment counts, and geometric endpoints with their failure records.
 
 ## Requirements
 
@@ -45,17 +26,13 @@ deployment counts, and geometric endpoints with their failure records.
 python -m pip install -r requirements.txt
 ```
 
-Install a PyTorch build that matches the CUDA device and driver, or a CPU build  
-if only the offline reductions are re-run.
+Install a PyTorch build that matches the CUDA device and driver, or a CPU build if only the offline reductions are re-run.
 
 ## Getting Started
 
 ### Path configuration
 
-Data and results are not redistributed. All scripts resolve input and output  
-locations through `_paths.py` at the repository root. The root is inferred from  
-the location of that file, so the repository can be cloned anywhere without  
-editing source code. Point the following environment variables at local copies:
+Data and results are not redistributed. All scripts resolve input and output locations through `_paths.py` at the repository root. The root is inferred from the location of that file, so the repository can be cloned anywhere without editing source code. Point the following environment variables at local copies:
 
 | Variable             | Meaning                                                   | Default when unset          |
 | -------------------- | --------------------------------------------------------- | --------------------------- |
@@ -67,9 +44,7 @@ editing source code. Point the following environment variables at local copies:
 
 The legacy `MVMMUAV_*` variable names remain accepted as fallbacks.
 
-Copy `paths.example.env` to `.env`, replace each `/path/to/...` placeholder with  
-a real directory, and export the values in the shell. The scripts do not read  
-`.env` directly, so export is required.
+Copy `paths.example.env` to `.env`, replace each `/path/to/...` placeholder with a real directory, and export the values in the shell. The scripts do not read `.env` directly, so export is required.
 
 ```bash
 cp paths.example.env .env
@@ -89,14 +64,11 @@ $env:BENCH_RESULTS_ROOT = "C:\absolute\path\to\your\results"
 $env:BENCH_MANUAL_ROOT = "C:\absolute\path\to\your\manual_tasks"
 ```
 
-Use absolute paths. Relative values are resolved against the current working  
-directory by the shell, which makes results machine dependent.
+Use absolute paths. Relative values are resolved against the current working directory by the shell, which makes results machine dependent.
 
 ### Data preparation
 
-Only the inputs used by a given script need to exist. Missing inputs raise a  
-file error rather than producing a substituted value. Create the output  
-directory `<BENCH_ROOT>/draft/` before running the table generators.
+Only the inputs used by a given script need to exist. Missing inputs raise a file error rather than producing a substituted value. Create the output directory `<BENCH_ROOT>/draft/` before running the table generators.
 
 ```
 <BENCH_MANUAL_ROOT>/
@@ -114,14 +86,11 @@ directory `<BENCH_ROOT>/draft/` before running the table generators.
   output LaTeX fragments are written here
 ```
 
-`routeA_v3/per_pair.csv` is produced by `export_routeA_per_pair.py` from the  
-stored dumps and the reviewed reference. Generate it before running the table  
-generators that read it.
+`routeA_v3/per_pair.csv` is produced by `export_routeA_per_pair.py` from the stored dumps and the reviewed reference. Generate it before running the table generators that read it.
 
 ### Scoring
 
-Commands are run from the repository root. Each script locates `_paths.py` from  
-its own file location and also works from another working directory.
+Commands are run from the repository root. Each script locates `_paths.py` from its own file location and also works from another working directory.
 
 ```bash
 # Per-pair scores and geometric endpoints
@@ -160,11 +129,7 @@ python matching/gen_supp_s1_5.py
 python matching/build_routeA_v2_tables.py
 ```
 
-Each script prints its output paths. The scripts `gen_routeA_t7.py` and  
-`gen_routeA_supp_s3.py` read data at module load, so they require  
-`routeA_v3/per_pair.csv` before they can be imported. Bootstraps and seeded  
-resampling use the fixed seeds recorded in the scripts. Re-running a script  
-overwrites its own outputs.
+Each script prints its output paths. The scripts `gen_routeA_t7.py` and `gen_routeA_supp_s3.py` read data at module load, so they require `routeA_v3/per_pair.csv` before they can be imported. Bootstraps and seeded resampling use the fixed seeds recorded in the scripts. Re-running a script overwrites its own outputs.
 
 ## Repository layout
 
@@ -175,15 +140,7 @@ paths.example.env                   template for local path configuration
 requirements.txt                    tested dependency versions
 ```
 
-The scoring scripts cover the geometric ground-truth pipeline, per-pair result  
-export, reference-policy and inclusion checks, fixed-budget and cardinality  
-scoring, injective assignment, paired intervals and significance tests,  
-registration endpoints, the consistency proxy, held-out selection and annotator  
-agreement. Two small helpers, `agreement_lib.py` and `reciprocal_inlier.py`,  
-keep the scoring code independent of the annotation tool package and of  
-model-building code. Synthetic-warp and natural-cross-frame results are  
-reductions of stored artifacts; the scripts that generated those artifacts are  
-outside this release.
+The scoring scripts cover the geometric ground-truth pipeline, per-pair result export, reference-policy and inclusion checks, fixed-budget and cardinality scoring, injective assignment, paired intervals and significance tests, registration endpoints, the consistency proxy, held-out selection and annotator agreement. Two small helpers, `agreement_lib.py` and `reciprocal_inlier.py`, keep the scoring code independent of the annotation tool package and of model-building code. Synthetic-warp and natural-cross-frame results are reductions of stored artifacts; the scripts that generated those artifacts are outside this release.
 
 ## Results
 
